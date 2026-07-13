@@ -65,17 +65,34 @@ function bearer_token(): ?string
     return null;
 }
 
-/** Trenutni uporabnik iz JWT (ali null). */
+/**
+ * Trenutni uporabnik iz JWT (ali null). Preveri tudi, da uporabnik še obstaja
+ * in da po izdaji žetona ni spremenil gesla — s tem sprememba gesla takoj
+ * prekliče morebitne ukradene/uhajane žetone (glej users.password_changed_at).
+ */
 function current_user(): ?array
 {
     $payload = jwt_decode(bearer_token());
     if (!$payload || empty($payload['sub'])) {
         return null;
     }
+
+    $stmt = db()->prepare('SELECT id, username, role, password_changed_at FROM users WHERE id = ? LIMIT 1');
+    $stmt->execute([$payload['sub']]);
+    $user = $stmt->fetch();
+    if (!$user) {
+        return null; // uporabnik je bil medtem izbrisan
+    }
+
+    $dbPwdAt = strtotime($user['password_changed_at']) ?: 0;
+    if ((int) ($payload['pwdAt'] ?? 0) < $dbPwdAt) {
+        return null; // žeton izdan pred zadnjo spremembo gesla → preklican
+    }
+
     return [
-        'id'       => $payload['sub'],
-        'username' => $payload['username'] ?? '',
-        'role'     => $payload['role'] ?? 'admin',
+        'id'       => $user['id'],
+        'username' => $user['username'],
+        'role'     => $user['role'],
     ];
 }
 

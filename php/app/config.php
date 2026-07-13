@@ -29,18 +29,31 @@ define('DB_USER', cfg('DB_USER', 'root', $local));
 define('DB_PASS', cfg('DB_PASS', '', $local));
 define('DB_CHARSET', 'utf8mb4');
 
+// --- Splošno (pred avtentikacijo, ker zapora spodaj potrebuje APP_DEBUG) ---
+define('SITE_URL', rtrim(cfg('SITE_URL', '', $local), '/'));
+define('APP_DEBUG', cfg('APP_DEBUG', '0', $local) === '1');
+
 // --- Avtentikacija ---------------------------------------------------------
 // Tajni ključ za podpis JWT žetonov (HS256). OBVEZNO spremeni na produkciji!
 define('JWT_SECRET', cfg('JWT_SECRET', 'spremeni-me-na-dolg-nakljucni-niz', $local));
-define('JWT_TTL', (int) cfg('JWT_TTL', '604800', $local)); // 7 dni (sekunde)
+define('JWT_TTL', (int) cfg('JWT_TTL', '172800', $local)); // 2 dni (sekunde) — admin panel, ne javna seja
+
+// Varnostna zapora: če teče izven razvoja (APP_DEBUG=0) s privzetim/prekratkim
+// tajnim ključem, bi lahko napadalec sam podpisal veljavne admin žetone. Raje
+// zavrni vse zahteve z jasno napako, kot da tiho teče ranljivo.
+if (!APP_DEBUG && strlen(JWT_SECRET) < 32) {
+    http_response_code(500);
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode([
+        'error' => 'Strežnik ni varno nastavljen: JWT_SECRET manjka ali je prekratek (< 32 znakov). '
+            . 'Nastavi ga v app/config.local.php (glej config.local.php.example).',
+    ]);
+    exit;
+}
 
 // --- CORS ------------------------------------------------------------------
 // Dovoljeni izvori (frontend). Več jih loči z vejico. '*' = vsi (samo za razvoj).
 define('CORS_ORIGINS', cfg('CORS_ORIGINS', 'http://localhost:5173,http://localhost:4173', $local));
-
-// --- Splošno ---------------------------------------------------------------
-define('SITE_URL', rtrim(cfg('SITE_URL', '', $local), '/'));
-define('APP_DEBUG', cfg('APP_DEBUG', '0', $local) === '1');
 
 // Mapa za naložene slike (absolutna pot na disku) in javni URL predpona.
 // Privzeto: <api>/uploads. Na produkciji kaže na public_html/uploads (deljeno s SPA),

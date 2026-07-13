@@ -21,7 +21,7 @@ export function Footer() {
           <Link to="/" className="logo">
             <img src="/uploads/logo.png" alt="" />
             <span>
-              <span className="logo-title">PD Goričko – Tromeja</span>
+              <span className="logo-title">PD Goričko Tromeja</span>
               <span className="logo-sub">Planinsko društvo</span>
             </span>
           </Link>

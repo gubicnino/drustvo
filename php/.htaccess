@@ -1,6 +1,19 @@
 # API usmerjanje (mapa public_html/api)
+Options -Indexes
+
+# Ta koda rabi PHP 8.1+ (match, never return type, str_starts_with …).
+# Ta gostitelj nima omogočenega "MultiPHP" v cPanel vmesniku, zato izberemo
+# različico prek EasyApache handlerja neposredno tu (deluje ne glede na to).
+AddHandler application/x-httpd-ea-php82 .php
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # Prisili HTTPS. Ključno za avtentikacijo: JWT žeton potuje v Authorization
+  # glavi na vsaki zahtevi — prek navadnega HTTP bi ga lahko kdorkoli na isti
+  # mreži prestregel v čistem besedilu.
+  RewriteCond %{HTTPS} off
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   # Prepusti Authorization glavo do PHP (nekateri Apache jo sicer odrežejo).
   RewriteCond %{HTTP:Authorization} .
@@ -12,6 +25,24 @@
   RewriteRule ^ index.php [QSA,L]
 </IfModule>
 
+# Prepovej spletni dostop do baznih shem, dokumentacije in dev datotek, tudi
+# če jih kdo pomotoma naloži v to mapo. schema.sql npr. vsebuje bcrypt
+# zgoščeno geslo privzetega skrbnika. (sql/ in scripts/ imata dodatno svoj
+# lasten .htaccess z "Require all denied" — glej tja za primer neodvisnosti
+# od tega, v katero podmapo je php/ dejansko nameščen.)
+<FilesMatch "\.(sql|md|yml|yaml|log)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(docker-compose\.yml|\.env.*)$">
+  Require all denied
+</FilesMatch>
+
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "DENY"
+  Header set Referrer-Policy "no-referrer"
+  Header set Permissions-Policy "geolocation=(), camera=(), microphone=(), interest-cohort=()"
+  # Čist JSON API brez HTML — najstrožja mogoča politika.
+  Header set Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+  Header set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
 </IfModule>

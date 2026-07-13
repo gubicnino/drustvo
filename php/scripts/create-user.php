@@ -43,7 +43,7 @@ if (strlen($username) < 3 || strlen($password) < 6) {
     exit("Uporabniško ime ≥ 3 znaki, geslo ≥ 6 znakov.\n");
 }
 
-$hash = password_hash($password, PASSWORD_BCRYPT);
+$hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
 
 // UUID v4
 $d = random_bytes(16);
@@ -62,12 +62,12 @@ if (is_file($configPath) && is_file($dbPath)) {
     try {
         $pdo = db();
         $stmt = $pdo->prepare(
-            'INSERT INTO users (id, username, password_hash, role)
-             VALUES (?, ?, ?, "admin")
-             ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash)'
+            'INSERT INTO users (id, username, password_hash, role, password_changed_at)
+             VALUES (?, ?, ?, "admin", NOW())
+             ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), password_changed_at = NOW()'
         );
         $stmt->execute([$id, $username, $hash]);
-        echo "✔ Uporabnik \"$username\" je shranjen v bazo.\n";
+        echo "✔ Uporabnik \"$username\" je shranjen v bazo. Vsi prejšnji žetoni tega uporabnika so zdaj neveljavni.\n";
         exit(0);
     } catch (Throwable $e) {
         echo "Baza ni dosegljiva (" . $e->getMessage() . ").\n";
@@ -75,6 +75,6 @@ if (is_file($configPath) && is_file($dbPath)) {
 }
 
 echo "Prilepi v phpMyAdmin:\n\n";
-echo "INSERT INTO users (id, username, password_hash, role) VALUES\n";
-echo "  ('$id', " . var_export($username, true) . ", '$hash', 'admin')\n";
-echo "  ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash);\n";
+echo "INSERT INTO users (id, username, password_hash, role, password_changed_at) VALUES\n";
+echo "  ('$id', " . var_export($username, true) . ", '$hash', 'admin', NOW())\n";
+echo "  ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), password_changed_at = NOW();\n";

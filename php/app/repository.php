@@ -204,6 +204,9 @@ function get_society(): array
         'phone'        => $row['phone'],
         'address'      => $row['address'],
         'social'       => ['facebook' => $row['facebook']],
+        'heroEyebrow'  => $row['hero_eyebrow'],
+        'heroTitle'    => $row['hero_title'],
+        'heroLead'     => $row['hero_lead'],
     ];
 }
 
@@ -213,12 +216,14 @@ function update_society(array $d): void
         'UPDATE society SET
            name = ?, short_name = ?, tagline = ?, about = ?, mission = ?,
            founded = ?, member_count = ?, hikes_per_year = ?, email = ?,
-           phone = ?, address = ?, facebook = ?
+           phone = ?, address = ?, facebook = ?,
+           hero_eyebrow = ?, hero_title = ?, hero_lead = ?
          WHERE id = 1'
     );
     $stmt->execute([
         $d['name'], $d['shortName'], $d['tagline'], $d['about'], $d['mission'],
         $d['founded'], $d['memberCount'], $d['hikesPerYear'], $d['email'],
         $d['phone'], $d['address'], $d['facebook'],
+        $d['heroEyebrow'], $d['heroTitle'], $d['heroLead'],
     ]);
 }

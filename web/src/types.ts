@@ -30,6 +30,9 @@ export interface Society {
   phone: string;
   address: string;
   social: { facebook: string };
+  heroEyebrow: string;
+  heroTitle: string;
+  heroLead: string;
 }
 
 export interface GalleryItem {

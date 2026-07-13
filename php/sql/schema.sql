@@ -37,12 +37,28 @@ CREATE TABLE hikes (
 
 DROP TABLE IF EXISTS users;
 CREATE TABLE users (
-  id            CHAR(36)     NOT NULL,
-  username      VARCHAR(60)  NOT NULL,
-  password_hash VARCHAR(255) NOT NULL,
-  role          VARCHAR(20)  NOT NULL DEFAULT 'admin',
+  id                  CHAR(36)     NOT NULL,
+  username            VARCHAR(60)  NOT NULL,
+  password_hash       VARCHAR(255) NOT NULL,
+  role                VARCHAR(20)  NOT NULL DEFAULT 'admin',
+  -- Čas zadnje spremembe gesla. Vključen v JWT žeton ob prijavi; če se geslo
+  -- kasneje spremeni, vsi prej izdani žetoni takoj postanejo neveljavni
+  -- (ukrep proti kraji/uhajanju žetona — glej lib/http.php current_user()).
+  password_changed_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uniq_username (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Neuspeli poskusi prijave — osnova za omejevanje hitrosti (rate limiting)
+-- proti napadom s poskušanjem gesel (brute-force / credential stuffing).
+DROP TABLE IF EXISTS login_attempts;
+CREATE TABLE login_attempts (
+  id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  ip_hash      CHAR(64)     NOT NULL,  -- SHA-256(IP + tajni ključ), ne hranimo IP v čistem besedilu
+  username     VARCHAR(60)  NOT NULL,
+  attempted_at DATETIME     NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_lookup (ip_hash, attempted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS society;
@@ -60,6 +76,10 @@ CREATE TABLE society (
   phone          VARCHAR(60)  NOT NULL DEFAULT '',
   address        VARCHAR(255) NOT NULL DEFAULT '',
   facebook       VARCHAR(255) NOT NULL DEFAULT '',
+  -- Besedilo hero sekcije na domači strani (glej index.php, Home.tsx).
+  hero_eyebrow   VARCHAR(160) NOT NULL DEFAULT '',
+  hero_title     VARCHAR(255) NOT NULL DEFAULT '',
+  hero_lead      VARCHAR(500) NOT NULL DEFAULT '',
   PRIMARY KEY (id),
   CONSTRAINT chk_single_row CHECK (id = 1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -70,7 +90,8 @@ CREATE TABLE society (
 
 INSERT INTO society
   (id, name, short_name, tagline, about, mission, founded, member_count,
-   hikes_per_year, email, phone, address, facebook)
+   hikes_per_year, email, phone, address, facebook,
+   hero_eyebrow, hero_title, hero_lead)
 VALUES
   (1,
    'Planinsko društvo Goričko – Tromeja',
@@ -82,7 +103,10 @@ VALUES
    'pdgoricko-tromeja@gmail.com',
    '+386 2 555 12 34',
    'Gornji Slaveči 100, 9263 Kuzma, Slovenia',
-   'https://www.facebook.com/profile.php?id=100068092102411');
+   'https://www.facebook.com/profile.php?id=100068092102411',
+   'Planinsko društvo na tromeji treh dežel',
+   'Skupaj odkrivamo lepote gora in narave.',
+   'Vodeni pohodi, izleti in družabni dogodki za vse generacije – od lahkih sprehodov po gričevnatem Goričkem do vzponov na najvišje slovenske vrhove.');
 
 -- Geslo: admin123  (bcrypt, $2y$). Zamenjaj po prvi prijavi.
 INSERT INTO users (id, username, password_hash, role) VALUES

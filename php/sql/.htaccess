@@ -1,0 +1,9 @@
+# Baze shem/migracij ne sme biti mogoče prenesti prek spleta (vsebuje
+# bcrypt zgoščeno geslo privzetega skrbnika in strukturo baze).
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

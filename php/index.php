@@ -13,6 +13,7 @@ require $app . '/db.php';
 require $app . '/jwt.php';
 require $app . '/http.php';
 require $app . '/auth.php';
+require $app . '/ratelimit.php';
 require $app . '/repository.php';
 require $app . '/upload.php';
 
@@ -90,6 +91,11 @@ function route(string $method, string $path): void
 
     // --- Avtentikacija ---
     if ($method === 'POST' && $path === '/login') {
+        $ip = client_ip();
+        if (login_rate_limited($ip)) {
+            json_error('Preveč neuspešnih poskusov prijave. Poskusi znova čez nekaj minut.', 429);
+        }
+
         $body = read_json_body();
         $username = trim((string) ($body['username'] ?? ''));
         $password = (string) ($body['password'] ?? '');
@@ -98,9 +104,16 @@ function route(string $method, string $path): void
         }
         $user = verify_credentials($username, $password);
         if (!$user) {
+            record_login_attempt($ip, $username);
             json_error('Napačno uporabniško ime ali geslo.', 401);
         }
-        $token = jwt_encode(['sub' => $user['id'], 'username' => $user['username'], 'role' => $user['role']]);
+        clear_login_attempts($ip);
+
+        $token = jwt_encode([
+            'sub' => $user['id'], 'username' => $user['username'], 'role' => $user['role'],
+            'pwdAt' => $user['pwdAt'],
+        ]);
+        unset($user['pwdAt']); // interno polje, ne vračaj odjemalcu
         json_response(['token' => $token, 'user' => $user]);
     }
 
@@ -179,6 +192,9 @@ function route(string $method, string $path): void
         if (trim((string) ($b['name'] ?? '')) === '') {
             json_error('Ime društva ne sme biti prazno.', 422);
         }
+        if (trim((string) ($b['heroTitle'] ?? '')) === '') {
+            json_error('Glavni naslov (hero) ne sme biti prazen.', 422);
+        }
         update_society([
             'name' => (string) $b['name'],
             'shortName' => (string) ($b['shortName'] ?? ''),
@@ -191,7 +207,10 @@ function route(string $method, string $path): void
             'email' => (string) ($b['email'] ?? ''),
             'phone' => (string) ($b['phone'] ?? ''),
             'address' => (string) ($b['address'] ?? ''),
-            'facebook' => (string) ($b['facebook'] ?? ''),
+            'facebook' => (string) ($b['social']['facebook'] ?? $b['facebook'] ?? ''),
+            'heroEyebrow' => (string) ($b['heroEyebrow'] ?? ''),
+            'heroTitle' => (string) ($b['heroTitle'] ?? ''),
+            'heroLead' => (string) ($b['heroLead'] ?? ''),
         ]);
         json_response(get_society());
     }

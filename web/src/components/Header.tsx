@@ -20,10 +20,10 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="container bar">
-        <Link to="/" className="logo" aria-label="PD Goričko – Tromeja — domov">
+        <Link to="/" className="logo" aria-label="PD Goričko Tromeja — domov">
           <img src="/uploads/logo.png" alt="" />
           <span>
-            <span className="logo-title">PD Goričko – Tromeja</span>
+            <span className="logo-title">PD Goričko Tromeja</span>
             <span className="logo-sub">Planinsko društvo</span>
           </span>
         </Link>

@@ -13,6 +13,13 @@ import type { GalleryItem } from "../types";
 
 const MotionLink = motion.create(Link);
 
+// Prikazano, dokler se podatki društva še nalagajo (izognemo se prazni vsebini).
+const HERO_FALLBACK = {
+  eyebrow: "Planinsko društvo na tromeji treh dežel",
+  title: "Skupaj odkrivamo lepote gora in narave.",
+  lead: "Vodeni pohodi, izleti in družabni dogodki za vse generacije – od lahkih sprehodov po gričevnatem Goričkem do vzponov na najvišje slovenske vrhove.",
+};
+
 const VALUES = [
   { icon: "compass", title: "Vodeni pohodi", text: "Izkušeni vodniki poskrbijo za varne in doživete ture po vsej Sloveniji in čez mejo." },
   { icon: "heart", title: "Dobra družba", text: "Pri nas štejejo prijateljstvo, povezanost in skupna ljubezen do gora ter narave." },
@@ -45,12 +52,11 @@ export function Home() {
         <div className="container hero-inner">
           <motion.div className="hero-content" variants={container} initial="hidden" animate="show">
             <motion.span className="pill" variants={item}>
-              <span className="dot" aria-hidden="true" /> Planinsko društvo na tromeji treh dežel
+              <span className="dot" aria-hidden="true" /> {society?.heroEyebrow || HERO_FALLBACK.eyebrow}
             </motion.span>
-            <motion.h1 variants={item}>Skupaj odkrivamo lepote gora in narave.</motion.h1>
+            <motion.h1 variants={item}>{society?.heroTitle || HERO_FALLBACK.title}</motion.h1>
             <motion.p className="lead" variants={item}>
-              Vodeni pohodi, izleti in družabni dogodki za vse generacije – od lahkih sprehodov po
-              gričevnatem Goričkem do vzponov na najvišje slovenske vrhove.
+              {society?.heroLead || HERO_FALLBACK.lead}
             </motion.p>
             <motion.div className="actions" variants={item}>
               <Link to="/pohodi" className="btn btn-primary btn-lg">

@@ -4,6 +4,10 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Prisili HTTPS (glej isti razlog v php/.htaccess — zaščita prijave/žetona).
+  RewriteCond %{HTTPS} off
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
   # Ne diraj API-ja (ima svoj .htaccess v /api) in obstoječih datotek.
   RewriteRule ^api(/|$) - [L]
   RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -17,6 +21,15 @@ Options -Indexes
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Permissions-Policy "geolocation=(), camera=(), microphone=(), interest-cohort=()"
+  Header set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+
+  # Vsebinska varnostna politika (CSP). Dovoljuje: lastne skripte/slog,
+  # Google Fonts (pisave), vdelan Google Maps zemljevid (stran Kontakt).
+  # POZOR: če je API na DRUGI domeni (VITE_API_URL), dodaj to domeno v
+  # connect-src, sicer bo fetch proti API-ju blokiran.
+  Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src https://www.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'"
 </IfModule>
 
 <IfModule mod_expires.c>
