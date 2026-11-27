@@ -105,25 +105,6 @@
       "published": true,
       "createdAt": "2025-09-21T09:00:00.000Z",
       "updatedAt": "2025-09-21T09:00:00.000Z"
-    },
-    {
-      "id": "761c2d52-9aed-4254-b932-72bea04d8081",
-      "slug": "miklavzev-nocni-pohod-ter-mini-pohod-in-obisk-miklavza",
-      "title": "Miklavžev nočni pohod ter mini pohod in obisk Miklavža ",
-      "date": "2026-12-05",
-      "location": "Okrepčevalnica Rak, Gornji Slaveči",
-      "difficulty": "easy",
-      "distance": "10km (mini 1.5km)",
-      "elevation": "",
-      "description": "Vse informacije so na sliki.",
-      "image": "/uploads/1000077984-22d163ea.jpg",
-      "images": [
-        "/uploads/1000077984-22d163ea.jpg",
-        "/uploads/1000077984-4396f59f.jpg"
-      ],
-      "published": false,
-      "createdAt": "2026-11-27T14:47:00.192Z",
-      "updatedAt": "2026-11-27T14:51:19.594Z"
     }
   ]
 }
