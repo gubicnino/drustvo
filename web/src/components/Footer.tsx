@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useSociety } from "../lib/society";
 import { Icon } from "./Icon";
+import { Modal } from "./Modal";
+import { PrivacyPolicyContent, CookiePolicyContent, TermsContent } from "../legal/LegalContent";
 
 const NAV = [
   { to: "/", label: "Domov" },
@@ -10,9 +13,18 @@ const NAV = [
   { to: "/kontakt", label: "Kontakt" },
 ];
 
+type LegalKey = "zasebnost" | "piskotki" | "pogoji";
+
+const LEGAL_LINKS: { key: LegalKey; label: string }[] = [
+  { key: "zasebnost", label: "Politika zasebnosti" },
+  { key: "piskotki", label: "Piškotki" },
+  { key: "pogoji", label: "Pogoji uporabe" },
+];
+
 export function Footer() {
   const s = useSociety();
   const phoneTel = (s?.phone ?? "").replace(/\s+/g, "");
+  const [legalOpen, setLegalOpen] = useState<LegalKey | null>(null);
 
   return (
     <footer className="footer">
@@ -81,11 +93,34 @@ export function Footer() {
           <p>
             © {new Date().getFullYear()} {s?.name}. Vse pravice pridržane.
           </p>
+          <nav aria-label="Pravne povezave" className="legal-links">
+            {LEGAL_LINKS.map((l) => (
+              <button key={l.key} type="button" onClick={() => setLegalOpen(l.key)}>
+                {l.label}
+              </button>
+            ))}
+          </nav>
           <p>
             <Link to="/admin">Skrbniški dostop</Link>
           </p>
         </div>
       </div>
+
+      {legalOpen === "zasebnost" && (
+        <Modal title="Politika zasebnosti" onClose={() => setLegalOpen(null)}>
+          <PrivacyPolicyContent s={s} />
+        </Modal>
+      )}
+      {legalOpen === "piskotki" && (
+        <Modal title="Piškotki" onClose={() => setLegalOpen(null)}>
+          <CookiePolicyContent s={s} />
+        </Modal>
+      )}
+      {legalOpen === "pogoji" && (
+        <Modal title="Pogoji uporabe" onClose={() => setLegalOpen(null)}>
+          <TermsContent s={s} />
+        </Modal>
+      )}
     </footer>
   );
 }
