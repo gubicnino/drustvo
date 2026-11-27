@@ -118,11 +118,12 @@
       "description": "Vse informacije so na sliki.",
       "image": "/uploads/1000077984-22d163ea.jpg",
       "images": [
-        "/uploads/1000077984-22d163ea.jpg"
+        "/uploads/1000077984-22d163ea.jpg",
+        "/uploads/1000077984-4396f59f.jpg"
       ],
-      "published": true,
+      "published": false,
       "createdAt": "2026-11-27T14:47:00.192Z",
-      "updatedAt": "2026-11-27T14:48:41.502Z"
+      "updatedAt": "2026-11-27T14:51:19.594Z"
     }
   ]
 }
