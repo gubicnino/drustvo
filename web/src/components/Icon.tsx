@@ -23,6 +23,7 @@ import {
   Building2,
   Check,
   Star,
+  Funnel,
   type LucideIcon,
 } from "lucide-react";
 
@@ -52,6 +53,7 @@ const MAP: Record<string, LucideIcon> = {
   building: Building2,
   check: Check,
   star: Star,
+  filter: Funnel,
 };
 
 export function Icon({ name, className }: { name: string; className?: string }) {
