@@ -28,12 +28,16 @@ const VALUES = [
 
 export function Home() {
   const society = useSociety();
-  const { data: past } = useFetch(() => api.getHikes({ status: "past" }), []);
+  const upcoming = useFetch(() => api.getHikes({ status: "upcoming" }), []);
+  const past = useFetch(() => api.getHikes({ status: "past" }), []);
   const { data: gallery } = useFetch(() => api.getGallery(), []);
   const [lb, setLb] = useState<number | null>(null);
   useTitle(undefined, society?.tagline);
 
-  const featured = (past ?? []).slice(0, 3);
+  // Prihajajoči pohodi (najbližji najprej); če jih ni, zadnji trije pretekli.
+  const hikesLoading = upcoming.loading || past.loading;
+  const showUpcoming = (upcoming.data ?? []).length > 0;
+  const featured = (showUpcoming ? upcoming.data ?? [] : past.data ?? []).slice(0, 3);
   const gItems: GalleryItem[] = (gallery ?? []).slice(0, 8);
   const phoneTel = (society?.phone ?? "").replace(/\s+/g, "");
 
@@ -82,17 +86,29 @@ export function Home() {
 
       <section className="section">
         <div className="container">
-          <div className="flex-between">
-            <div className="section-heading">
-              <span className="eyebrow">Zadnji pohodi</span>
-              <h2>Kje vse smo že bili</h2>
-              <p>Utrinki z naših zadnjih pohodov. Spremljaj nas za nove termine in se nam pridruži.</p>
-            </div>
-            <Link to="/pohodi" className="btn btn-outline">
-              Prihodnji pohodi <Icon name="arrow-right" />
-            </Link>
+          <div className="section-heading">
+            {hikesLoading ? (
+              <>
+                <span className="eyebrow">Pohodi</span>
+                <h2>Naši pohodi</h2>
+              </>
+            ) : showUpcoming ? (
+              <>
+                <span className="eyebrow">Prihajajoči pohodi</span>
+                <h2>Kam gremo naslednjič</h2>
+                <p>Pridruži se nam na naslednjih pohodih – vabljeni vsi, od začetnikov do izkušenih planincev.</p>
+              </>
+            ) : (
+              <>
+                <span className="eyebrow">Zadnji pohodi</span>
+                <h2>Kje vse smo že bili</h2>
+                <p>Trenutno ni razpisanih novih pohodov. Oglej si utrinke z naših zadnjih poti in nas spremljaj za nove termine.</p>
+              </>
+            )}
           </div>
-          {featured.length > 0 ? (
+          {hikesLoading ? (
+            <div className="mt-8" style={{ minHeight: "12rem" }} aria-busy="true" />
+          ) : featured.length > 0 ? (
             <motion.div
               className="grid grid-3 mt-8"
               variants={container}
@@ -107,8 +123,13 @@ export function Home() {
               ))}
             </motion.div>
           ) : (
-            <p className="empty">Trenutno ni razpisanih pohodov. Spremljaj nas za nove termine.</p>
+            <p className="empty">Trenutno ni objavljenih pohodov. Spremljaj nas za nove termine.</p>
           )}
+          <div className="text-center mt-8">
+            <Link to="/pohodi" className="btn btn-outline btn-lg">
+              Oglej si vse pretekle in prihodnje pohode <Icon name="arrow-right" />
+            </Link>
+          </div>
         </div>
       </section>
 
