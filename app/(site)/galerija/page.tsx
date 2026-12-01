@@ -3,6 +3,7 @@ import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { GalleryGrid, type GalleryItem } from "@/components/public/GalleryGrid";
 import { getHikes } from "@/lib/hikes";
+import { getStandaloneUploads } from "@/lib/gallery";
 
 export const metadata: Metadata = {
   title: "Galerija",
@@ -25,6 +26,15 @@ export default function GalerijaPage() {
           caption: h.location,
         }))
       : [{ seed: h.slug, title: h.title, caption: h.location }],
+  );
+
+  // Photos uploaded in the admin that are not attached to any hike.
+  items.push(
+    ...getStandaloneUploads().map((src) => ({
+      seed: src,
+      src,
+      title: "Utrinek z naših poti",
+    })),
   );
 
   return (
